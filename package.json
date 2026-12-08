@@ -1,6 +1,6 @@
 {
   "name": "retry-mini",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "↻ Tiny dependency-free async retry utility with backoff, delay, and conditional retry support.",
   "type": "module",
   "main": "index.js",
@@ -13,6 +13,19 @@
   },
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --verbose"
+  },
+  "jest": {
+    "collectCoverage": true,
+    "collectCoverageFrom": ["index.js"],
+    "coverageReporters": ["text"],
+    "coverageThreshold": {
+      "global": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      }
+    }
   },
   "repository": {
     "type": "git",

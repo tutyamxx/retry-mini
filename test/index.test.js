@@ -28,6 +28,25 @@ describe('retryMini', () => {
         expect(task).toHaveBeenCalledTimes(3);
     });
 
+    test('Preserves the original error and skips onRetry when retries are disabled', async () => {
+        const error = new Error('Failure');
+        const task = jest.fn().mockRejectedValue(error);
+        const onRetry = jest.fn();
+
+        await expect(retryMini(task, { maxRetries: 0, onRetry })).rejects.toBe(error);
+        expect(task).toHaveBeenCalledTimes(1);
+        expect(onRetry).not.toHaveBeenCalled();
+    });
+
+    test('Retries when shouldRetry resolves without a decision', async () => {
+        const task = jest.fn().mockRejectedValueOnce(new Error('Temporary')).mockResolvedValue('Done');
+        const shouldRetry = jest.fn().mockResolvedValue(undefined);
+
+        await expect(retryMini(task, { shouldRetry })).resolves.toBe('Done');
+        expect(shouldRetry).toHaveBeenCalledTimes(1);
+        expect(task).toHaveBeenCalledTimes(2);
+    });
+
     test('Applies exponential backoff correctly', async () => {
         const task = jest.fn().mockRejectedValueOnce(new Error('Fail 1')).mockRejectedValueOnce(new Error('Fail 2')).mockResolvedValue('Third time charm');
 
@@ -42,10 +61,15 @@ describe('retryMini', () => {
 
         // --| Task fails. Logic reaches the first delay.
         // --| We advance time and let all pending internal promises resolve.
-        await jest.advanceTimersByTimeAsync(100);
+        await jest.advanceTimersByTimeAsync(99);
+        expect(task).toHaveBeenCalledTimes(1);
+        await jest.advanceTimersByTimeAsync(1);
+        expect(task).toHaveBeenCalledTimes(2);
 
         // --| Second attempt runs and fails. Logic reaches second delay.
-        await jest.advanceTimersByTimeAsync(200);
+        await jest.advanceTimersByTimeAsync(199);
+        expect(task).toHaveBeenCalledTimes(2);
+        await jest.advanceTimersByTimeAsync(1);
 
         // --| Final attempt runs and succeeds.
         const result = await promise;

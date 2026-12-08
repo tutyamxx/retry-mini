@@ -1,10 +1,20 @@
 export interface RetryMiniOptions {
+    /** Maximum retries after the initial attempt. Defaults to 3. */
     maxRetries?: number;
+
+    /** Delay in milliseconds before the first retry, prior to jitter. Defaults to 0. */
     baseDelay?: number;
+
+    /** Exponential delay multiplier. The delay before jitter never falls below baseDelay. Defaults to 1. */
     backoffFactor?: number;
+
+    /** Fractional delay variation. For example, 0.5 allows ±50%. Defaults to 0. */
     jitter?: number;
 
+    /** Receives the error and zero-based attempt number after each failure. Return false to stop retrying. */
     shouldRetry?: (error: any, attemptNumber: number) => boolean | Promise<boolean>;
+
+    /** Receives the error and zero-based failed attempt number. Awaited before the retry delay begins. */
     onRetry?: (error: any, attemptNumber: number) => void | Promise<void>;
 }
 

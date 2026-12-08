@@ -1,6 +1,6 @@
 /**
  *  retry-mini - ↻ Tiny dependency-free async retry utility with backoff, delay, and conditional retry support.
- *  @version: v1.1.4
+ *  @version: v1.1.5
  *  @link: https://github.com/tutyamxx/retry-mini
  *  @license: MIT
  **/
@@ -28,8 +28,8 @@ const retryMini = async (task, options = {}) => {
     // --| Fraction: 0 = no jitter, 0.5 = ±50%
     const jitter = options?.jitter ?? 0;
 
-    const shouldRetry = options?.shouldRetry ?? (() => true);
-    const onRetry = options?.onRetry ?? (() => {});
+    const shouldRetry = options?.shouldRetry;
+    const onRetry = options?.onRetry;
 
     let lastError;
 
